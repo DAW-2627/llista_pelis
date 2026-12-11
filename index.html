@@ -46,8 +46,6 @@
 
   <script>
 
-    //FASE 1
-
     const llista = document.getElementById('llista');
     const missatge = document.getElementById('missatge');
     const rellotge = document.getElementById('rellotge');
@@ -58,11 +56,20 @@
       'Perfect Days | filmin',
       'The Bear | altra',
     ];
+  
+    const filtreActual = () => {
+      const params = new URLSearchParams(window.location.search);
+      return params.get('filtre') || 'totes';
+    };
 
     const pintar = () => {
       llista.innerHTML = '';
+      const filtre = filtreActual();
 
       for (const linia of pelis) {
+        if (filtre !== 'totes' && !linia.toLowerCase().includes(filtre)) {
+          continue;
+        }
 
         const li = document.createElement('li');
         li.className = 'item';
@@ -71,9 +78,21 @@
       }
     };
 
-    //FASE 2
+    const desar = () => {
+      localStorage.setItem('pelis', pelis.join('\n'));
+    };
 
-    const saluda = (nom) => "Hola, " + nom;
+    const carregar = () => {
+      const desat = localStorage.getItem('pelis');
+
+      if (desat === null) {
+        return;
+      }
+
+      pelis = desat.split('\n');
+    };
+
+    carregar();
 
     const crearComptador = () => {
       let n = 0;
@@ -100,40 +119,14 @@
       formulari.reset();
       pintar();
 
-      const total = comptarAfegides();
-      missatge.textContent = 'Afegida: ' + ' (' + total + ' en aquesta sessió)';
+      missatge.textContent = 'Afegida: ' + titol + ' (' + comptarAfegides() + ' en aquesta sessió)';
+
+      setTimeout(() => {
+        missatge.textContent = '';
+      }, 3000);
+
       window.scrollTo({ top: llista.offsetTop - 16, behavior: 'smooth' });
     });
-
-    pintar();
-
-
-    //FASE 3
-
-    const desar = () => {
-      localStorage.setItem('pelis', pelis.join('\n'));
-    };
-
-    const carregar = () => {
-      const desat = localStorage.getItem('pelis');
-
-      if (desat === null) {
-        return;
-      }
-
-      pelis = desat.split('\n');
-    };
-
-    carregar();
-    
-
-    //FASE 4
-
-    const filtreActual = () => {
-      const params = new URLSearchParams(window.location.search);
-      return params.get('filtre') || 'totes';
-    };
-
 
     const filtres = document.querySelectorAll('.filtre');
 
@@ -141,7 +134,7 @@
       enllac.addEventListener('click', (esdeveniment) => {
         esdeveniment.preventDefault();
 
-        const params = new URLSearchParams(enllac.href);
+        const params = new URLSearchParams(enllac.search);
         const nom = params.get('filtre');
 
         history.pushState(null, '', '?filtre=' + nom);
@@ -149,8 +142,7 @@
       });
     });
 
-
-    //FASE 5
+    window.addEventListener('popstate', pintar);
 
     const botoCopiar = document.getElementById('copiar');
 
@@ -164,9 +156,6 @@
         });
     });
 
-
-    //FASE 6
-
     const temaFosc = window.matchMedia('(prefers-color-scheme: dark)');
 
     const aplicarTema = (consulta) => {
@@ -175,13 +164,7 @@
 
     aplicarTema(temaFosc);
     temaFosc.addEventListener('change', aplicarTema);
-
-    missatge.textContent = 'Afegida: ' + titol + ' (' + comptarAfegides() + ' en aquesta sessió)';
-
-    setTimeout(() => {
-      missatge.textContent = '';
-    }, 3000);
-
+    
     let segons = 0;
 
     setInterval(() => {
@@ -189,6 +172,7 @@
       rellotge.textContent = segons + ' s';
     }, 1000);
 
+    pintar();
 
   </script>
 </body>
