@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>La llista de pel·lícules</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 640px; margin: 0 auto; padding: 24px; }
+    .item { padding: 8px; border-bottom: 1px solid #ddd; }
+    .fosc { background: #16181d; color: #e8e8e8; }
+    .fosc .item { border-color: #333; }
+    #missatge { min-height: 24px; font-weight: bold; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>La llista de pel·lícules</h1>
+    <p id="rellotge">0 s</p>
+  </header>
+
+  <nav id="filtres">
+    <a class="filtre" href="?filtre=totes">Totes</a>
+    <a class="filtre" href="?filtre=netflix">Netflix</a>
+    <a class="filtre" href="?filtre=filmin">Filmin</a>
+    <a class="filtre" href="?filtre=altra">Altres</a>
+  </nav>
+
+  <form id="formulari">
+    <input id="camp-titol" type="text" placeholder="Títol" required>
+    <select id="camp-plataforma">
+      <option value="netflix">Netflix</option>
+      <option value="filmin">Filmin</option>
+      <option value="altra">Altra</option>
+    </select>
+    <button type="submit">Afegir</button>
+  </form>
+
+  <p id="missatge"></p>
+
+  <ul id="llista"></ul>
+
+  <footer>
+    <button id="copiar">Copiar enllaç</button>
+    <button id="esborrar">Esborrar-ho tot</button>
+  </footer>
+
+  <script>
+
+    //FASE 1
+
+    const llista = document.getElementById('llista');
+    const missatge = document.getElementById('missatge');
+    const rellotge = document.getElementById('rellotge');
+    const formulari = document.getElementById('formulari');
+
+    let pelis = [
+      'Dune | netflix',
+      'Perfect Days | filmin',
+      'The Bear | altra',
+    ];
+
+    const pintar = () => {
+      llista.innerHTML = '';
+
+      for (const linia of pelis) {
+
+        const li = document.createElement('li');
+        li.className = 'item';
+        li.textContent = linia;
+        llista.appendChild(li);
+      }
+    };
+
+    //FASE 2
+
+    const saluda = (nom) => "Hola, " + nom;
+
+    const crearComptador = () => {
+      let n = 0;
+      return () => {
+        n = n + 1;
+        return n;
+      };
+    };
+
+    const comptarAfegides = crearComptador();
+
+    formulari.addEventListener('submit', (esdeveniment) => {
+      esdeveniment.preventDefault();
+
+      const titol = document.getElementById('camp-titol').value.trim();
+      const plataforma = document.getElementById('camp-plataforma').value;
+
+      if (titol === '') {
+        return;
+      }
+
+      pelis.push(titol + ' | ' + plataforma);
+      desar();
+      formulari.reset();
+      pintar();
+
+      const total = comptarAfegides();
+      missatge.textContent = 'Afegida: ' + ' (' + total + ' en aquesta sessió)';
+      window.scrollTo({ top: llista.offsetTop - 16, behavior: 'smooth' });
+    });
+
+    pintar();
+
+
+    //FASE 3
+
+    const desar = () => {
+      localStorage.setItem('pelis', pelis.join('\n'));
+    };
+
+    const carregar = () => {
+      const desat = localStorage.getItem('pelis');
+
+      if (desat === null) {
+        return;
+      }
+
+      pelis = desat.split('\n');
+    };
+
+    carregar();
+    
+
+    //FASE 4
+
+    const filtreActual = () => {
+      const params = new URLSearchParams(window.location.search);
+      return params.get('filtre') || 'totes';
+    };
+
+
+    const filtres = document.querySelectorAll('.filtre');
+
+    filtres.forEach((enllac) => {
+      enllac.addEventListener('click', (esdeveniment) => {
+        esdeveniment.preventDefault();
+
+        const params = new URLSearchParams(enllac.href);
+        const nom = params.get('filtre');
+
+        history.pushState(null, '', '?filtre=' + nom);
+        pintar();
+      });
+    });
+
+
+    //FASE 5
+
+    const botoCopiar = document.getElementById('copiar');
+
+    botoCopiar.addEventListener('click', () => {
+      navigator.clipboard.writeText(window.location.href)
+        .then(() => {
+          missatge.textContent = 'Enllaç copiat.';
+        })
+        .catch(() => {
+          missatge.textContent = 'El navegador no ha deixat copiar.';
+        });
+    });
+
+
+    //FASE 6
+
+    const temaFosc = window.matchMedia('(prefers-color-scheme: dark)');
+
+    const aplicarTema = (consulta) => {
+      document.body.classList.toggle('fosc', consulta.matches);
+    };
+
+    aplicarTema(temaFosc);
+    temaFosc.addEventListener('change', aplicarTema);
+
+    missatge.textContent = 'Afegida: ' + titol + ' (' + comptarAfegides() + ' en aquesta sessió)';
+
+    setTimeout(() => {
+      missatge.textContent = '';
+    }, 3000);
+
+    let segons = 0;
+
+    setInterval(() => {
+      segons = segons + 1;
+      rellotge.textContent = segons + ' s';
+    }, 1000);
+
+
+  </script>
+</body>
+</html>
