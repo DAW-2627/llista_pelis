@@ -92,12 +92,29 @@
       }
 
       pelis.push(titol + ' | ' + plataforma);
+      desar()
       formulari.reset();
       pintar();
 
       const total = comptarAfegides();
       missatge.textContent = 'Afegida:(' + total + ' en aquesta sessió)';
     });
+    // fase 3
+      const desar = () => {
+      localStorage.setItem('pelis', pelis.join('\n'));
+    };
+
+    const carregar = () => {
+      const desat = localStorage.getItem('pelis');
+
+      if (desat === null) {
+        return;
+      }
+
+      pelis = desat.split('\n');
+    };
+
+    carregar();
     pintar();
 
   </script>
