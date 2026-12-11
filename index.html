@@ -94,11 +94,28 @@
 
             pelis.push(titol + ' | ' + plataforma);
             formulari.reset();
+            desar();
             pintar();
 
             const total = comptarAfegides();
-            missatge.textContent = 'Afegida: ' + titol + ' (' + total + ' en aquesta sessió)';
+            missatge.textContent = 'Afegida: ' + total + ' en aquesta sessió';
         });
+
+        const desar = () => {
+        localStorage.setItem('pelis', pelis.join('\n'));
+        };
+
+        const carregar = () => {
+        const desat = localStorage.getItem('pelis');
+
+        if (desat === null) {
+            return;
+        }
+
+        pelis = desat.split('\n');
+        };
+
+        carregar();
         pintar();
 
   </script>
