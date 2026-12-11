@@ -70,6 +70,34 @@
     }
     };
 
+    const crearComptador = () => {
+    let n = 0;
+    return () => {
+        n = n + 1;
+        return n;
+    };
+    };
+
+    const comptarAfegides = crearComptador();
+
+    formulari.addEventListener('submit', (esdeveniment) => {
+        esdeveniment.preventDefault();
+
+        const titol = document.getElementById('camp-titol').value.trim();
+        const plataforma = document.getElementById('camp-plataforma').value;
+
+        if (titol === '') {
+            return;
+        }
+
+        pelis.push(titol + ' | ' + plataforma);
+        formulari.reset();
+        pintar();
+
+        const total = comptarAfegides();
+        missatge.textContent = 'Afegida: ' + titol + ' (' + total + ' en aquesta sessió)';
+    });
+
     pintar();
   </script>
 </body>
