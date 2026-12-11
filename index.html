@@ -46,6 +46,60 @@
 
   <script>
     
+   // Elements de la pàgina que farem servir.
+const llista = document.getElementById('llista');
+const missatge = document.getElementById('missatge');
+const rellotge = document.getElementById('rellotge');
+const formulari = document.getElementById('formulari');
+
+// Cada títol és un text amb aquesta forma: "Títol | plataforma".
+let pelis = [
+  'Dune | netflix',
+  'Perfect Days | filmin',
+  'The Bear | altra',
+];
+
+// Pinta la llista a la pàgina.
+const pintar = () => {
+  llista.innerHTML = '';
+
+  for (const linia of pelis) {
+    const li = document.createElement('li');
+    li.className = 'item';
+    li.textContent = linia;
+    llista.appendChild(li);
+  }
+};
+
+
+const crearComptador = () => {
+  let n = 0;
+  return () => {
+    n = n + 1;
+    return n;
+  };
+};
+
+const comptarAfegides = crearComptador();
+
+formulari.addEventListener('submit', (esdeveniment) => {
+  esdeveniment.preventDefault();
+
+  const titol = document.getElementById('camp-titol').value.trim();
+  const plataforma = document.getElementById('camp-plataforma').value;
+
+  if (titol === '') {
+    return;
+  }
+
+  pelis.push(titol + ' | ' + plataforma);
+  formulari.reset();
+  pintar();
+
+  const total = comptarAfegides();
+  missatge.textContent = 'Afegida: ' + titol + ' (' + total + ' en aquesta sessió)';
+});
+pintar();
   </script>
 </body>
 </html>
