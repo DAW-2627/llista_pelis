@@ -60,15 +60,26 @@
     ];
 
     // Pinta la llista a la pàgina.
-    const pintar = () => {
-    llista.innerHTML = '';
+    // fase 4
+    const filtreActual = () => {
+      const params = new URLSearchParams(window.location.search);
+      return params.get('filtre') || 'totes';
+    };
 
-    for (const linia of pelis) {
+    const pintar = () => {
+      llista.innerHTML = '';
+      const filtre = filtreActual();
+
+      for (const linia of pelis) {
+        if (filtre !== 'totes' && !linia.toLowerCase().includes(filtre)) {
+          continue;
+        }
+
         const li = document.createElement('li');
         li.className = 'item';
         li.textContent = linia;
         llista.appendChild(li);
-    }
+      }
     };
     // fase 2
     const crearComptador = () => {
@@ -115,6 +126,19 @@
     };
 
     carregar();
+    const filtres = document.querySelectorAll('.filtre');
+
+    filtres.forEach((enllac) => {
+      enllac.addEventListener('click', (esdeveniment) => {
+        esdeveniment.preventDefault();
+
+        const params = new URLSearchParams(enllac.search);
+        const nom = params.get('filtre');
+
+        history.pushState(null, '', '?filtre=' + nom);
+        pintar();
+      });
+    });
     pintar();
 
   </script>
