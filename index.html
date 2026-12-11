@@ -53,7 +53,7 @@
     const formulari = document.getElementById('formulari');
 
     // Cada títol és un text amb aquesta forma: "Títol | plataforma".
-    const pelis = [
+    let pelis = [
     'Dune | netflix',
     'Perfect Days | filmin',
     'The Bear | altra',
@@ -70,8 +70,36 @@
         llista.appendChild(li);
     }
     };
+    // fase 2
+    const crearComptador = () => {
+      let n = 0;
+      return () => {
+        n = n + 1;
+        return n;
+      };
+    };
 
-pintar();
+    const comptarAfegides = crearComptador();
+
+    formulari.addEventListener('submit', (esdeveniment) => {
+      esdeveniment.preventDefault();
+
+      const titol = document.getElementById('camp-titol').value.trim();
+      const plataforma = document.getElementById('camp-plataforma').value;
+
+      if (titol === '') {
+        return;
+      }
+
+      pelis.push(titol + ' | ' + plataforma);
+      formulari.reset();
+      pintar();
+
+      const total = comptarAfegides();
+      missatge.textContent = 'Afegida:(' + total + ' en aquesta sessió)';
+    });
+    pintar();
+
   </script>
 </body>
 </html>
