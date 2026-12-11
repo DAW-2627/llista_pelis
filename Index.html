@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+    <!DOCTYPE html>
+<html lang="ca">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>La llista de pel·lícules</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 640px; margin: 0 auto; padding: 24px; }
+    .item { padding: 8px; border-bottom: 1px solid #ddd; }
+    .fosc { background: #16181d; color: #e8e8e8; }
+    .fosc .item { border-color: #333; }
+    #missatge { min-height: 24px; font-weight: bold; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>La llista de pel·lícules</h1>
+    <p id="rellotge">0 s</p>
+  </header>
+
+  <nav id="filtres">
+    <a class="filtre" href="?filtre=totes">Totes</a>
+    <a class="filtre" href="?filtre=netflix">Netflix</a>
+    <a class="filtre" href="?filtre=filmin">Filmin</a>
+    <a class="filtre" href="?filtre=altra">Altres</a>
+  </nav>
+
+  <form id="formulari">
+    <input id="camp-titol" type="text" placeholder="Títol" required>
+    <select id="camp-plataforma">
+      <option value="netflix">Netflix</option>
+      <option value="filmin">Filmin</option>
+      <option value="altra">Altra</option>
+    </select>
+    <button type="submit">Afegir</button>
+  </form>
+
+  <p id="missatge"></p>
+
+  <ul id="llista"></ul>
+
+  <footer>
+    <button id="copiar">Copiar enllaç</button>
+    <button id="esborrar">Esborrar-ho tot</button>
+  </footer>
+
+  <script>
+    // Tot el JavaScript va aquí.
+    // Elements de la pàgina que farem servir.
+    const llista = document.getElementById('llista');
+    const missatge = document.getElementById('missatge');
+    const rellotge = document.getElementById('rellotge');
+    const formulari = document.getElementById('formulari');
+
+    // Cada títol és un text amb aquesta forma: "Títol | plataforma".
+    let pelis = [
+        'Dune | netflix',
+        'Perfect Days | filmin',
+        'The Bear | altra',
+    ];
+
+// Pinta la llista a la pàgina.
+    const pintar = () => {
+        llista.innerHTML = '';
+
+    for (const linia of pelis) {
+        const li = document.createElement('li');
+        li.className = 'item';
+        li.textContent = linia;
+        llista.appendChild(li);
+    }
+    };
+    const crearComptador = () => {
+        let n = 0;
+        return () => {
+        n = n + 1;
+        return n;
+        };
+    };
+
+    const comptarAfegides = crearComptador();
+
+    formulari.addEventListener('submit', (esdeveniment) => {
+        esdeveniment.preventDefault();
+
+    const titol = document.getElementById('camp-titol').value.trim();
+    const plataforma = document.getElementById('camp-plataforma').value;
+
+    if (titol === '') {
+        return;
+    }
+
+    pelis.push(titol + ' | ' + plataforma);
+    formulari.reset();
+    desar();
+    pintar();
+
+    const total = comptarAfegides();
+        missatge.textContent = 'Afegida: ' + titol + ' (' + total + ' en aquesta sessió)';
+    });
+
+    const desar = () => {
+    localStorage.setItem('pelis', pelis.join('\n'));
+    };
+
+    const carregar = () => {
+        const desat = localStorage.getItem('pelis');
+
+        if (desat === null) {
+            return;
+        }
+
+    pelis = desat.split('\n');
+    };
+
+    const filtreActual = () => {
+    const params = new URLSearchParams(window.location.search);
+    return params.get('filtre') || 'totes';
+    };
+
+    carregar();
+
+    pintar();
+  </script>
+</body>
+</html>    
+</body>
+</html>
