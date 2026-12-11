@@ -60,22 +60,22 @@
 
     // Pinta la llista a la pàgina.
     const pintar = () => {
-    llista.innerHTML = '';
+        llista.innerHTML = '';
 
-    for (const linia of pelis) {
-        const li = document.createElement('li');
-        li.className = 'item';
-        li.textContent = linia;
-        llista.appendChild(li);
-    }
+        for (const linia of pelis) {
+            const li = document.createElement('li');
+            li.className = 'item';
+            li.textContent = linia;
+            llista.appendChild(li);
+        }
     };
 
     const crearComptador = () => {
-    let n = 0;
-    return () => {
-        n = n + 1;
-        return n;
-    };
+        let n = 0;
+        return () => {
+            n = n + 1;
+            return n;
+        };
     };
 
     const comptarAfegides = crearComptador();
@@ -91,14 +91,31 @@
         }
 
         pelis.push(titol + ' | ' + plataforma);
+        desar();
         formulari.reset();
         pintar();
-
+        
         const total = comptarAfegides();
         missatge.textContent = 'Afegida: ' + titol + ' (' + total + ' en aquesta sessió)';
     });
 
     pintar();
+
+    const desar = () => {
+        localStorage.setItem('pelis', pelis.join('\n'));
+    };
+
+    const carregar = () => {
+        const desat = localStorage.getItem('pelis');
+
+        if (desat === null) {
+            return;
+        }
+
+        pelis = desat.split('\n');
+    };
+
+    carregar();
   </script>
 </body>
 </html>
